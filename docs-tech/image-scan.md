@@ -14,7 +14,7 @@ same pin, same policy as `security.yml` and `docker-publish.yml`.
 From the repository root (`.grype.yaml` holds the reviewed exceptions):
 
 ```bash
-GRYPE=docker.io/anchore/grype@sha256:621d56d1d68106b787022c81546f7e0a36202a25d1239f0c20195fab8c16f7ea  # v0.121.0, as in the workflows
+GRYPE=docker.io/anchore/grype@sha256:661583704a253c0448ed63998b5ea2cd9d5a76ee71eedc4aed439b8ce3e93a1c  # v0.122.1, as in the workflows
 podman run --rm -v "$PWD/.grype.yaml:/policy.yaml:ro,Z" "$GRYPE" \
   registry:ghcr.io/openwhistle/openwhistle:latest \
   --config /policy.yaml --only-fixed --fail-on negligible
