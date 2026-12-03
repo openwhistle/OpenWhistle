@@ -13,6 +13,11 @@ This project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   in a release. None is reachable from OpenWhistle; `.grype.yaml` gives the reason for each, and every entry
   expires with Python 3.15.3.
 
+### Changed
+
+- pypdf 7 (from 6). A cleaned PDF still gets a fresh random file identifier instead of the original's;
+  pypdf 7 renamed the attribute that holds it, and the old name was silently ignored.
+
 ## [2.5.1] — 2026-11-04
 
 ### Fixed

@@ -522,7 +522,7 @@ def _strip_pdf(data: bytes) -> bytes:
     writer.compress_identical_objects(remove_duplicates=False, remove_unreferenced=True)
     # The file identifier is carried over from the original and links the two files.
     fresh_id = ByteStringObject(os.urandom(16))
-    writer._ID = ArrayObject([fresh_id, fresh_id])
+    writer._file_identifiers = ArrayObject([fresh_id, fresh_id])
     out = io.BytesIO()
     writer.write(out)
     if b"/ByteRange" in out.getvalue():  # a signature reachable some other way

@@ -420,7 +420,7 @@ def test_pdf_loses_annotation_authors_photo_exif_and_its_file_id() -> None:
     )
     page[NameObject("/Annots")] = ArrayObject([writer._add_object(note)])
     original_id = ByteStringObject(b"ORIGINAL-FILE-ID")
-    writer._ID = ArrayObject([original_id, original_id])
+    writer._file_identifiers = ArrayObject([original_id, original_id])
     out = io.BytesIO()
     writer.write(out)
     for marker in (b"Jane Whistle", _CAMERA.encode(), b"20260926101500"):
