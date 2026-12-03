@@ -7,6 +7,12 @@ This project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Security
+
+- The image scan reports seven CPython CVEs in Python 3.15.2 that are fixed only on the 3.15 branch, not
+  in a release. None is reachable from OpenWhistle; `.grype.yaml` gives the reason for each, and every entry
+  expires with Python 3.15.3.
+
 ## [2.5.1] — 2026-11-04
 
 ### Fixed
