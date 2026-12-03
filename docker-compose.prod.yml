@@ -114,7 +114,7 @@ services:
     network_mode: none
 
   nginx:
-    image: nginx:alpine@sha256:fed7e14be83cbd2661a75cdc5b872d936cf155d46c327084d30b8df19ae88d72
+    image: nginx:alpine@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae
     read_only: true
     tmpfs:
       - /tmp:size=128m
@@ -184,7 +184,7 @@ services:
       - internal
 
   redis:
-    image: redis:8-alpine@sha256:7958cfbb9d152f87dadfbc89f1b0b15938f0b81ff8982feb327476f4911935c3
+    image: redis:8-alpine@sha256:5af80107c1eeecb484a2269b80a26d12bfa6521787da4663bd9f19f60a163483
     read_only: true
     # The entrypoint drops from root to the redis user; nothing else.
     cap_drop:
@@ -213,7 +213,7 @@ services:
   # freshclam (signature updates) needs one to reach database.clamav.net,
   # hence its own `clamav-egress` network instead of the shared `proxy` one.
   clamav:
-    image: clamav/clamav:1.5.4@sha256:45fe5149fbee5a46509c9848ef20d0c354b7b2323c9369f285939a37cf33422a
+    image: clamav/clamav:1.5.5@sha256:cc5dfc094ba3afcec914ce00a860e9263d24ac6625131fc69c943cdd2bae5f56
     profiles: ["clamav"]
     restart: always
     read_only: true
