@@ -45,7 +45,7 @@ dependencies = [
 
     # Attachment metadata stripping: PDF info/XMP (pure Python). Images use
     # Pillow, already present via qrcode[pil].
-    "pypdf>=6.21.4",
+    "pypdf>=7.0.0",
     "pillow>=13.0.0",
 
     # Structured logging
