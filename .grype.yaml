@@ -23,3 +23,67 @@ ignore:
       chunk-size/Content-Length fix yet (gh-150751, not on the 3.15 branch on 2026-11-04).
       The app's own HTTP calls use httpx (h11 parser); http.client is reached only through
       urllib3/boto3 talking to the operator's configured S3 endpoint. Expires with 3.15.3.
+  # The six below: CPython fixed them on main (3.16.0) and, except CVE-2026-19552, backported
+  # them to the 3.15 branch after 3.15.2; no 3.15 release carries them on 2026-12-03 (latest is
+  # 3.15.2). Each entry expires with 3.15.3.
+  - vulnerability: CVE-2026-107784
+    package:
+      name: python
+      version: 3.15.2
+      type: binary
+    reason: >-
+      tarfile extraction filters accept drive-relative paths ("C:foo") on Windows only (gh-161323,
+      on the 3.15 branch as 6ac089b3fd). The image is Linux; the app extracts no tar archives.
+  - vulnerability: CVE-2026-124249
+    package:
+      name: python
+      version: 3.15.2
+      type: binary
+    reason: >-
+      http.cookiejar lets an expired Set-Cookie delete cookies of another domain from a shared jar
+      (gh-161569, on the 3.15 branch as 4e9d037f1c). Every httpx client in the app is opened per
+      request and talks to one configured host, so no jar is shared between domains.
+  - vulnerability: CVE-2026-16052
+    package:
+      name: python
+      version: 3.15.2
+      type: binary
+    reason: >-
+      http.cookies.Morsel passes a ";" in an attribute value through (gh-161707, on the 3.15 branch
+      as 3ac2ae9ee8). The app's cookie attributes (Path, SameSite, Secure, Max-Age) are constants or
+      operator settings, never request data.
+  - vulnerability: CVE-2026-116566
+    package:
+      name: python
+      version: 3.15.2
+      type: binary
+    reason: >-
+      socket.getaddrinfo() truncates host and port at a null byte (gh-160898, on the 3.15 branch as
+      85736acae7). Every host the app resolves comes from the operator's configuration (database,
+      Redis, SMTP, LDAP, OIDC, S3, webhooks), not from a reporter.
+  - vulnerability: CVE-2026-115559
+    package:
+      name: python
+      version: 3.15.2
+      type: binary
+    reason: >-
+      imaplib keeps plaintext read ahead of IMAP STARTTLS (gh-160369, on the 3.15 branch as
+      71d4d3c4ae). Neither the app nor a dependency in the image speaks IMAP.
+  - vulnerability: CVE-2026-115791
+    package:
+      name: python
+      version: 3.15.2
+      type: binary
+    reason: >-
+      The gzip/tarfile/zipfile command line interfaces can run a script the archive dropped into the
+      current directory (gh-161705, on the 3.15 branch as 673607ef53). The app uses zipfile as a
+      library on in-memory data and never runs `python -m zipfile`, `-m tarfile` or `-m gzip`.
+  - vulnerability: CVE-2026-19552
+    package:
+      name: python
+      version: 3.15.2
+      type: binary
+    reason: >-
+      ssl.get_server_certificate(ca_certs=...) checks the chain but not the host name (gh-161503,
+      not on the 3.15 branch on 2026-12-03). Nothing in the app calls ssl.get_server_certificate;
+      every TLS client verifies the host name. Rated Negligible.
