@@ -13,16 +13,37 @@ def _load(path: Path) -> dict:
     return workflow
 
 
-def test_every_watched_workflow_exists_and_runs_on_a_schedule() -> None:
+def test_the_alarm_watches_exactly_the_scheduled_workflows() -> None:
     watched = _load(WORKFLOWS / "scheduled-alarm.yml")["on"]["workflow_run"]["workflows"]
     scheduled = {
         wf["name"] for wf in map(_load, WORKFLOWS.glob("*.yml")) if "schedule" in (wf["on"] or {})
     }
     assert watched, "the alarm watches nothing"
     assert set(watched) <= scheduled, f"not a scheduled workflow: {set(watched) - scheduled}"
+    assert scheduled <= set(watched), f"scheduled but unwatched: {scheduled - set(watched)}"
+
+
+def test_only_default_branch_runs_of_a_schedule_or_dispatch_count() -> None:
+    condition = " ".join(_load(WORKFLOWS / "scheduled-alarm.yml")["jobs"]["issue"]["if"].split())
+    for clause in (
+        """contains(fromJSON('["schedule", "workflow_dispatch"]'), """
+        "github.event.workflow_run.event)",
+        "github.event.workflow_run.conclusion != 'cancelled'",
+        "github.event.workflow_run.head_branch == github.event.repository.default_branch",
+    ):
+        assert clause in condition, clause
 
 
 def test_only_the_alarm_job_writes_issues_and_it_checks_out_nothing() -> None:
-    job = _load(WORKFLOWS / "scheduled-alarm.yml")["jobs"]["issue"]
+    workflow = _load(WORKFLOWS / "scheduled-alarm.yml")
+    assert workflow["permissions"] == {}
+    job = workflow["jobs"]["issue"]
     assert job["permissions"] == {"actions": "read", "issues": "write"}
     assert not any("uses" in step for step in job["steps"])
+
+
+def test_the_issue_is_found_by_title_label_and_bot_author() -> None:
+    script = _load(WORKFLOWS / "scheduled-alarm.yml")["jobs"]["issue"]["steps"][0]["run"]
+    assert '--label "$label"' in script.split("gh issue list", 1)[1].split("\n")[0]
+    assert '.author.login == "app/github-actions"' in script
+    assert 'gh issue create --title "$title" --label "$label"' in script
