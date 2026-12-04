@@ -7,8 +7,13 @@ This project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [2.5.2] — 2026-12-04
+
 ### Security
 
+- Security updates of the base packages. The 2.5.1 image had 81 fixable vulnerabilities, 45 of them High: libpq
+  18.7 (52 CVEs), OpenSSL 3.5.10 (12), zlib 1.4, busybox 1.37.0-r32 and opentelemetry-api 1.45.2. Nothing in
+  OpenWhistle changed for them; 2.5.2 is a fresh build of `main`, whose `apk upgrade` picks them up.
 - The image scan reports seven CPython CVEs in Python 3.15.2 that are fixed only on the 3.15 branch, not
   in a release. None is reachable from OpenWhistle; `.grype.yaml` gives the reason for each, and every entry
   expires with Python 3.15.3.
@@ -2142,7 +2147,8 @@ Remaining lower-severity findings are tracked in GitHub issues #42–#46.
 - **Rate limiting by session token** (not IP) to maintain full anonymity
 - **alembic upgrade head** on every startup to guarantee migration consistency
 
-[Unreleased]: https://github.com/openwhistle/OpenWhistle/compare/v2.5.1...HEAD
+[Unreleased]: https://github.com/openwhistle/OpenWhistle/compare/v2.5.2...HEAD
+[2.5.2]: https://github.com/openwhistle/OpenWhistle/compare/v2.5.1...v2.5.2
 [2.5.1]: https://github.com/openwhistle/OpenWhistle/compare/v2.5.0...v2.5.1
 [2.5.0]: https://github.com/openwhistle/OpenWhistle/compare/v2.4.2...v2.5.0
 [2.4.2]: https://github.com/openwhistle/OpenWhistle/compare/v2.4.1...v2.4.2
