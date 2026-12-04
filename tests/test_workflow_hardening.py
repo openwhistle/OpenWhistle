@@ -65,7 +65,6 @@ def test_no_called_workflow_inherits_every_secret() -> None:
     assert not inherit, f"workflows passing `secrets: inherit`: {inherit}"
 
 
-
 def test_every_curl_in_a_workflow_has_a_time_limit() -> None:
     # On 2026-12-04 one curl without a limit held a job until it was cancelled, and a cancelled
     # job keeps no log. --max-time stands on the line that starts the call.
