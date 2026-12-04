@@ -81,11 +81,11 @@ jobs:
           EOF
           docker compose -f docker-compose.perf.yml up -d
           for i in $(seq 1 30); do
-            status=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:4009/health || true)
+            status=$(curl --max-time 5 -s -o /dev/null -w "%{http_code}" http://localhost:4009/health || true)
             [ "$status" = "200" ] && break
             sleep 3
           done
-          curl -sf http://localhost:4009/health | grep -q '"status":"ok"'
+          curl --max-time 10 -sf http://localhost:4009/health | grep -q '"status":"ok"'
 
       - name: Run Locust
         # Inputs reach the shell only through env, never expanded into the script.

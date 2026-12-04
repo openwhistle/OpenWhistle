@@ -212,7 +212,7 @@ jobs:
 
           # Wait up to 60s for /health to return 200
           for i in $(seq 1 30); do
-            status=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:4009/health || true)
+            status=$(curl --max-time 5 -s -o /dev/null -w "%{http_code}" http://localhost:4009/health || true)
             if [ "$status" = "200" ]; then
               echo "✓ Health check passed (attempt $i)"
               break
@@ -222,12 +222,12 @@ jobs:
           done
 
           # Assert health endpoint returns ok
-          response=$(curl -s http://localhost:4009/health)
+          response=$(curl --max-time 10 -s http://localhost:4009/health)
           echo "Response: $response"
           echo "$response" | grep -q '"status":"ok"'
 
           # Assert /setup is reachable (wizard available on fresh DB)
-          setup_status=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:4009/setup)
+          setup_status=$(curl --max-time 10 -s -o /dev/null -w "%{http_code}" http://localhost:4009/setup)
           echo "Setup page status: $setup_status"
           [ "$setup_status" = "200" ]
 
@@ -238,7 +238,7 @@ jobs:
           [ "$(echo "$fonts" | grep -c '\.woff2$')" = "6" ]
           [ "$(echo "$fonts" | grep -c 'LICENSE$')" = "2" ]
           for f in $fonts; do
-            status=$(curl -s -o /dev/null -w "%{http_code}" "http://localhost:4009/static/fonts/$f")
+            status=$(curl --max-time 10 -s -o /dev/null -w "%{http_code}" "http://localhost:4009/static/fonts/$f")
             echo "$f: $status"
             [ "$status" = "200" ]
           done
@@ -339,7 +339,7 @@ jobs:
 
       - name: TLS (443) never forwards a client-forged trust header
         run: |
-          out=$(curl --max-time 10 --retry 2 --retry-all-errors -skf https://localhost:18443/ \
+          out=$(curl --max-time 10 --retry 2 --retry-all-errors --retry-max-time 20 -skf https://localhost:18443/ \
             -H "X-OW-Onion: 1" -H "x-ow-onion: 1" \
             -H "X-Forwarded-For: 1.2.3.4" -H "X-Real-IP: 1.2.3.4" \
             -H "X_OW_Onion: 1")
@@ -352,7 +352,7 @@ jobs:
         run: |
           head -c 4194304 /dev/urandom > /tmp/ow-nginx-test/body.bin
           for port in "https://localhost:18443" "http://localhost:18080"; do
-            out=$(curl --max-time 10 --retry 2 --retry-all-errors -sk --data-binary @/tmp/ow-nginx-test/body.bin "$port/submit")
+            out=$(curl --max-time 10 --retry 2 --retry-all-errors --retry-max-time 20 -sk --data-binary @/tmp/ow-nginx-test/body.bin "$port/submit")
             echo "$port: $out"
             [ "$out" = "got 4194304" ]
           done
@@ -360,7 +360,7 @@ jobs:
 
       - name: Onion (8080) forces X-OW-Onion to exactly "1", strips IP headers
         run: |
-          out=$(curl --max-time 10 --retry 2 --retry-all-errors -sf http://localhost:18080/ \
+          out=$(curl --max-time 10 --retry 2 --retry-all-errors --retry-max-time 20 -sf http://localhost:18080/ \
             -H "X-OW-Onion: 0" -H "X-OW-Onion: 0" \
             -H "X-Forwarded-For: 1.2.3.4" -H "X-Real-IP: 1.2.3.4")
           echo "$out"
@@ -380,7 +380,7 @@ jobs:
             curl --max-time 2 -sf http://localhost:18081/ -o /dev/null && break
             sleep 1
           done
-          out=$(curl --max-time 10 --retry 2 --retry-all-errors -sf http://localhost:18081/ \
+          out=$(curl --max-time 10 --retry 2 --retry-all-errors --retry-max-time 20 -sf http://localhost:18081/ \
             -H "X-OW-Onion: 1" -H "X-Forwarded-For: 1.2.3.4" -H "X-Real-IP: 1.2.3.4")
           echo "$out"
           grep -qi '^host:' <<< "$out"
@@ -492,7 +492,7 @@ jobs:
 
       - name: Ansible-rendered TLS (443) never forwards a client-forged trust header
         run: |
-          out=$(curl --max-time 10 --retry 2 --retry-all-errors -skf https://localhost:28443/ \
+          out=$(curl --max-time 10 --retry 2 --retry-all-errors --retry-max-time 20 -skf https://localhost:28443/ \
             -H "X-OW-Onion: 1" -H "x-ow-onion: 1" \
             -H "X-Forwarded-For: 1.2.3.4" -H "X-Real-IP: 1.2.3.4" \
             -H "X_OW_Onion: 1")
@@ -503,7 +503,7 @@ jobs:
 
       - name: Ansible-rendered onion (8080) forces X-OW-Onion to exactly "1", strips IP headers
         run: |
-          out=$(curl --max-time 10 --retry 2 --retry-all-errors -sf http://localhost:28080/ \
+          out=$(curl --max-time 10 --retry 2 --retry-all-errors --retry-max-time 20 -sf http://localhost:28080/ \
             -H "X-OW-Onion: 0" -H "X-OW-Onion: 0" \
             -H "X-Forwarded-For: 1.2.3.4" -H "X-Real-IP: 1.2.3.4")
           echo "$out"

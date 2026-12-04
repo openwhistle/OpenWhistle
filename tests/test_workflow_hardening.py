@@ -63,3 +63,18 @@ def test_no_called_workflow_inherits_every_secret() -> None:
         if re.search(r"^\s*secrets:\s*inherit\s*$", wf.read_text(), re.M)
     ]
     assert not inherit, f"workflows passing `secrets: inherit`: {inherit}"
+
+
+
+def test_every_curl_in_a_workflow_has_a_time_limit() -> None:
+    # On 2026-12-04 one curl without a limit held a job until it was cancelled, and a cancelled
+    # job keeps no log. --max-time stands on the line that starts the call.
+    calls = [
+        (f"{wf.name}:{n}", line)
+        for wf in WORKFLOWS
+        for n, line in enumerate(wf.read_text().splitlines(), 1)
+        if re.search(r"\bcurl\b", line) and not line.lstrip().startswith("#")
+    ]
+    assert calls, "no curl found: the check reaches nothing"
+    missing = [at for at, line in calls if "--max-time" not in line]
+    assert not missing, f"curl without --max-time: {missing}"
