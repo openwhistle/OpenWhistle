@@ -1,0 +1,16 @@
+{
+ "test_groups": {
+  "P": [
+   "tests/test_v160_final.py::test_pdf_loses_annotation_authors_photo_exif_and_its_file_id"
+  ]
+ },
+ "mutations": [
+  {
+   "id": "pypdf6-attribute-name",
+   "file": "app/services/attachment.py",
+   "old": "    writer._file_identifiers = ArrayObject([fresh_id, fresh_id])\n",
+   "new": "    writer._ID = ArrayObject([fresh_id, fresh_id])\n",
+   "tests": "P"
+  }
+ ]
+}
