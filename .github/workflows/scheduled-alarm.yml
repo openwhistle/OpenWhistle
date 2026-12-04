@@ -15,6 +15,12 @@ on: # zizmor: ignore[dangerous-triggers] — nothing is checked out or run; only
 
 permissions: {}
 
+# One run per watched workflow at a time, queued not cancelled: two red runs finishing together
+# would otherwise both find no issue and open two.
+concurrency:
+  group: scheduled-alarm-${{ github.event.workflow_run.name }}
+  cancel-in-progress: false
+
 jobs:
   issue:
     # Default branch only: a green dispatch on a feature branch must not close the issue.
