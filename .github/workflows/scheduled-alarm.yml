@@ -1,0 +1,53 @@
+name: Scheduled run alarm
+
+# A red scheduled run reaches nobody: OpenWhistle's Security scan failed on five Mondays in a row
+# (2026-11-02 to 11-30) and the website's scans on four, and nobody heard of it. This opens one
+# issue per workflow, comments on it at every further red run and closes it at the first green
+# one. Dispatched runs count too, so a manual re-run after the fix closes the issue.
+# workflow_run, not a job inside security.yml: docker-publish.yml calls security.yml, and a called
+# workflow may not ask for more permissions (issues: write) than its caller grants.
+on: # zizmor: ignore[dangerous-triggers] — nothing is checked out or run; only the run's name, id, URL and conclusion are read, through env
+  workflow_run:
+    # Names, not file names: renaming a watched workflow silences this (tests/test_scheduled_alarm.py).
+    workflows: ["Security"]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  issue:
+    if: >-
+      contains(fromJSON('["schedule", "workflow_dispatch"]'), github.event.workflow_run.event)
+      && github.event.workflow_run.conclusion != 'cancelled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      issues: write
+    steps:
+      - name: Open, comment on or close the issue
+        # pipefail: a failed `gh issue list` must not read as "no open issue" and open a second one.
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          WORKFLOW: ${{ github.event.workflow_run.name }}
+          CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_URL: ${{ github.event.workflow_run.html_url }}
+        run: |
+          title="Scheduled run failed: $WORKFLOW"
+          number=$(gh issue list --state open --limit 200 --json number,title \
+            | jq -r --arg t "$title" 'map(select(.title == $t))[0].number // empty')
+          if [ "$CONCLUSION" = success ]; then
+            if [ -n "$number" ]; then gh issue close "$number" --comment "Green again: $RUN_URL"; fi
+            exit 0
+          fi
+          failed=$(gh api "repos/$GH_REPO/actions/runs/$RUN_ID/jobs?per_page=100" \
+            --jq '.jobs[] | select(.conclusion == "failure" or .conclusion == "timed_out") | "- " + .name')
+          body=$(printf '%s: %s\n\nFailed jobs:\n%s\n' "$CONCLUSION" "$RUN_URL" "$failed")
+          if [ -z "$number" ]; then
+            gh issue create --title "$title" --body "$body"
+          else
+            gh issue comment "$number" --body "$body"
+          fi
