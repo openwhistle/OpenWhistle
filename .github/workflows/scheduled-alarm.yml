@@ -15,12 +15,6 @@ on: # zizmor: ignore[dangerous-triggers] — nothing is checked out or run; only
 
 permissions: {}
 
-# One run per watched workflow at a time, queued not cancelled: two red runs finishing together
-# would otherwise both find no issue and open two.
-concurrency:
-  group: scheduled-alarm-${{ github.event.workflow_run.name }}
-  cancel-in-progress: false
-
 jobs:
   issue:
     # Default branch only: a green dispatch on a feature branch must not close the issue.
@@ -28,6 +22,12 @@ jobs:
       contains(fromJSON('["schedule", "workflow_dispatch"]'), github.event.workflow_run.event)
       && github.event.workflow_run.conclusion != 'cancelled'
       && github.event.workflow_run.head_branch == github.event.repository.default_branch
+    # One job per watched workflow at a time, queued not cancelled: two red runs finishing together
+    # would otherwise both find no issue and open two. On the job, so skipped runs (PRs, pushes)
+    # never take the group.
+    concurrency:
+      group: scheduled-alarm-${{ github.event.workflow_run.name }}
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
