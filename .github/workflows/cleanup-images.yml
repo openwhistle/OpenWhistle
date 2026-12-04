@@ -37,7 +37,7 @@ jobs:
           set -euo pipefail
           KEEP=10
 
-          API_TOKEN=$(curl -sf -X POST \
+          API_TOKEN=$(curl --max-time 30 -sf -X POST \
             "https://hub.docker.com/v2/users/login" \
             -H "Content-Type: application/json" \
             -d '{"username":"'"${DOCKERHUB_USERNAME}"'","password":"'"${DOCKERHUB_TOKEN}"'"}' \
@@ -46,7 +46,7 @@ jobs:
           SHA_TAGS=()
           PAGE=1
           while true; do
-            RESP=$(curl -sf \
+            RESP=$(curl --max-time 30 -sf \
               "https://hub.docker.com/v2/repositories/${DOCKERHUB_USERNAME}/openwhistle/tags?page_size=100&page=${PAGE}&ordering=last_updated" \
               -H "Authorization: Bearer ${API_TOKEN}")
             mapfile -t PAGE_TAGS < <(echo "${RESP}" | jq -r '.results[].name | select(startswith("sha-"))')
@@ -60,7 +60,7 @@ jobs:
           for i in "${!SHA_TAGS[@]}"; do
             [[ $i -lt $KEEP ]] && continue
             tag="${SHA_TAGS[$i]}"
-            if curl -sf -X DELETE \
+            if curl --max-time 30 -sf -X DELETE \
               "https://hub.docker.com/v2/repositories/${DOCKERHUB_USERNAME}/openwhistle/tags/${tag}/" \
               -H "Authorization: Bearer ${API_TOKEN}"; then
               echo "Deleted Docker Hub: ${tag}"
@@ -101,7 +101,7 @@ jobs:
           TAGS='[]'
           PAGE=1
           while true; do
-            RESP=$(curl -sf \
+            RESP=$(curl --max-time 30 -sf \
               "https://quay.io/api/v1/repository/${QUAY_NAMESPACE}/openwhistle/tag/?limit=100&page=${PAGE}&onlyActiveTags=true" \
               -H "Authorization: Basic ${QUAY_BASIC}")
             TAGS=$(jq -c --argjson acc "${TAGS}" '$acc + .tags' <<< "${RESP}")
