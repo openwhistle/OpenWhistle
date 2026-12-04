@@ -26,7 +26,8 @@ def test_the_alarm_watches_exactly_the_scheduled_workflows() -> None:
 def test_only_default_branch_runs_of_a_schedule_or_dispatch_count() -> None:
     condition = " ".join(_load(WORKFLOWS / "scheduled-alarm.yml")["jobs"]["issue"]["if"].split())
     for clause in (
-        """contains(fromJSON('["schedule", "workflow_dispatch"]'), github.event.workflow_run.event)""",
+        """contains(fromJSON('["schedule", "workflow_dispatch"]'), """
+        "github.event.workflow_run.event)",
         "github.event.workflow_run.conclusion != 'cancelled'",
         "github.event.workflow_run.head_branch == github.event.repository.default_branch",
     ):
