@@ -265,6 +265,8 @@ jobs:
     # until then) must force it — see "single source" in deploy.yml's "Copy the
     # shared nginx snippets" task.
     name: nginx onion-listener trust boundary
+    # Every curl has --max-time: one hung request on 2026-12-04 held the job until its timeout,
+    # and a cancelled job keeps no log. Readiness loops 2 s per try; checks 10 s, retried twice.
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -331,13 +333,13 @@ jobs:
             nginx:alpine@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae
 
           for i in $(seq 1 15); do
-            curl -skf https://localhost:18443/ -o /dev/null && break
+            curl --max-time 2 -skf https://localhost:18443/ -o /dev/null && break
             sleep 1
           done
 
       - name: TLS (443) never forwards a client-forged trust header
         run: |
-          out=$(curl -skf https://localhost:18443/ \
+          out=$(curl --max-time 10 --retry 2 --retry-all-errors -skf https://localhost:18443/ \
             -H "X-OW-Onion: 1" -H "x-ow-onion: 1" \
             -H "X-Forwarded-For: 1.2.3.4" -H "X-Real-IP: 1.2.3.4" \
             -H "X_OW_Onion: 1")
@@ -350,7 +352,7 @@ jobs:
         run: |
           head -c 4194304 /dev/urandom > /tmp/ow-nginx-test/body.bin
           for port in "https://localhost:18443" "http://localhost:18080"; do
-            out=$(curl -sk --data-binary @/tmp/ow-nginx-test/body.bin "$port/submit")
+            out=$(curl --max-time 10 --retry 2 --retry-all-errors -sk --data-binary @/tmp/ow-nginx-test/body.bin "$port/submit")
             echo "$port: $out"
             [ "$out" = "got 4194304" ]
           done
@@ -358,7 +360,7 @@ jobs:
 
       - name: Onion (8080) forces X-OW-Onion to exactly "1", strips IP headers
         run: |
-          out=$(curl -sf http://localhost:18080/ \
+          out=$(curl --max-time 10 --retry 2 --retry-all-errors -sf http://localhost:18080/ \
             -H "X-OW-Onion: 0" -H "X-OW-Onion: 0" \
             -H "X-Forwarded-For: 1.2.3.4" -H "X-Real-IP: 1.2.3.4")
           echo "$out"
@@ -375,10 +377,10 @@ jobs:
             -v "$PWD/nginx/snippets:/etc/nginx/snippets:ro" \
             nginx:alpine@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae
           for i in $(seq 1 15); do
-            curl -sf http://localhost:18081/ -o /dev/null && break
+            curl --max-time 2 -sf http://localhost:18081/ -o /dev/null && break
             sleep 1
           done
-          out=$(curl -sf http://localhost:18081/ \
+          out=$(curl --max-time 10 --retry 2 --retry-all-errors -sf http://localhost:18081/ \
             -H "X-OW-Onion: 1" -H "X-Forwarded-For: 1.2.3.4" -H "X-Real-IP: 1.2.3.4")
           echo "$out"
           grep -qi '^host:' <<< "$out"
@@ -483,14 +485,14 @@ jobs:
             nginx:alpine@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae
 
           for i in $(seq 1 15); do
-            curl -skf https://localhost:28443/ -o /dev/null && break
+            curl --max-time 2 -skf https://localhost:28443/ -o /dev/null && break
             sleep 1
           done
           docker logs ow-onion-test-nginx-ansible
 
       - name: Ansible-rendered TLS (443) never forwards a client-forged trust header
         run: |
-          out=$(curl -skf https://localhost:28443/ \
+          out=$(curl --max-time 10 --retry 2 --retry-all-errors -skf https://localhost:28443/ \
             -H "X-OW-Onion: 1" -H "x-ow-onion: 1" \
             -H "X-Forwarded-For: 1.2.3.4" -H "X-Real-IP: 1.2.3.4" \
             -H "X_OW_Onion: 1")
@@ -501,7 +503,7 @@ jobs:
 
       - name: Ansible-rendered onion (8080) forces X-OW-Onion to exactly "1", strips IP headers
         run: |
-          out=$(curl -sf http://localhost:28080/ \
+          out=$(curl --max-time 10 --retry 2 --retry-all-errors -sf http://localhost:28080/ \
             -H "X-OW-Onion: 0" -H "X-OW-Onion: 0" \
             -H "X-Forwarded-For: 1.2.3.4" -H "X-Real-IP: 1.2.3.4")
           echo "$out"
