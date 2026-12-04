@@ -37,7 +37,8 @@ def test_only_default_branch_runs_of_a_schedule_or_dispatch_count() -> None:
 def test_only_the_alarm_job_writes_issues_and_it_checks_out_nothing() -> None:
     workflow = _load(WORKFLOWS / "scheduled-alarm.yml")
     assert workflow["permissions"] == {}
-    assert workflow["concurrency"] == {
+    assert "concurrency" not in workflow, "a skipped run would hold the group"
+    assert workflow["jobs"]["issue"]["concurrency"] == {
         "group": "scheduled-alarm-${{ github.event.workflow_run.name }}",
         "cancel-in-progress": False,
     }
