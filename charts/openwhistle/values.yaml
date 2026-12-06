@@ -185,6 +185,8 @@ config:
 # lockout settings. Added to the ConfigMap; never repeat a key set above.
 # UPDATE_CHECK_ENABLED is on by default (a daily GET of
 # openwhistle.net/security.json, no instance data); "false" turns it off.
+# CLOUDFLARE_WEB_ANALYTICS: "true" only behind Cloudflare with Web Analytics on
+# (the CSP then admits its beacon).
 extraEnv: {}
 
 # Secrets — these must be provided; they are not defaulted.

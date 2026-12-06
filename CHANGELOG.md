@@ -7,6 +7,13 @@ This project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- `CLOUDFLARE_WEB_ANALYTICS` (default `false`). Behind Cloudflare with Web Analytics switched on, Cloudflare
+  injects its beacon into every page and the Content-Security-Policy blocked it. `true` adds
+  `https://static.cloudflareinsights.com` to `script-src` and `https://cloudflareinsights.com` to `connect-src`;
+  nothing else changes.
+
 ## [2.5.2] — 2026-12-04
 
 ### Security
