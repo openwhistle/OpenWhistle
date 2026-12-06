@@ -252,6 +252,11 @@ class Settings(BaseSettings):
     # IP and logs nothing; no instance data is ever sent.
     update_check_enabled: bool = True
 
+    # Behind Cloudflare with Web Analytics on: Cloudflare injects its beacon into
+    # every page, and the CSP lets it load (static.cloudflareinsights.com) and
+    # report (cloudflareinsights.com). Off: the CSP allows no third-party host.
+    cloudflare_web_analytics: bool = False
+
     # Installation count — one GET a day to telemetry.wdkro.de with a random id
     # and the version, only if an admin agreed (setup wizard or System page).
     # Unset/empty: that in-app answer decides (off until given). false: always

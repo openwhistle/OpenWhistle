@@ -95,7 +95,11 @@ _STATIC_SECURITY_HEADERS: dict[str, str] = {
 _HSTS = "max-age=31536000; includeSubDomains; preload"
 
 
-def _build_csp(nonce: str) -> str:
+_CF_BEACON_SCRIPT = " https://static.cloudflareinsights.com"
+_CF_BEACON_REPORT = " https://cloudflareinsights.com"
+
+
+def _build_csp(nonce: str, cloudflare_web_analytics: bool = False) -> str:
     """Strict Content-Security-Policy with no 'unsafe-inline'.
 
     Inline <script>/<style> blocks are allowed only when they carry the
@@ -103,14 +107,19 @@ def _build_csp(nonce: str) -> str:
     style="" attributes are forbidden by the policy (they carry no nonce), so
     all interactivity/styling must live in nonce'd blocks, external files, or
     be applied via the CSSOM.
+
+    CLOUDFLARE_WEB_ANALYTICS adds the one third-party host pair Cloudflare's
+    injected beacon needs, and nothing else.
     """
+    script = _CF_BEACON_SCRIPT if cloudflare_web_analytics else ""
+    report = _CF_BEACON_REPORT if cloudflare_web_analytics else ""
     return (
         "default-src 'self'; "
-        f"script-src 'self' 'nonce-{nonce}'; "
+        f"script-src 'self' 'nonce-{nonce}'{script}; "
         f"style-src 'self' 'nonce-{nonce}'; "
         "font-src 'self'; "
         "img-src 'self' data:; "
-        "connect-src 'self'; "
+        f"connect-src 'self'{report}; "
         "base-uri 'self'; "
         "form-action 'self'; "
         "object-src 'none'; "
@@ -189,8 +198,11 @@ class SecurityMiddleware:
                 mutable = MutableHeaders(scope=message)
                 for name, value in _STATIC_SECURITY_HEADERS.items():
                     mutable[name] = value
-                mutable["Content-Security-Policy"] = _build_csp(nonce)
                 from app.config import settings  # noqa: PLC0415
+
+                mutable["Content-Security-Policy"] = _build_csp(
+                    nonce, settings.cloudflare_web_analytics
+                )
 
                 # RFC 6797 §8.1: an HSTS host MUST NOT send this header over a
                 # connection that was not secure — the onion listener never is, and
