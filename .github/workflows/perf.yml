@@ -72,7 +72,7 @@ jobs:
                 timeout: 5s
                 retries: 10
             redis:
-              image: redis:8-alpine@sha256:87c61606a75b9881ae72965b6c1e3a6d676294877cad108035812c34b06b7434
+              image: redis:8-alpine@sha256:2bde1a2433be5f310d1be735ac9024348caee9e03de84e20f17bc324d8c04177
               healthcheck:
                 test: ["CMD", "redis-cli", "ping"]
                 interval: 5s
