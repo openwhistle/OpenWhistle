@@ -330,7 +330,7 @@ jobs:
             -v "$PWD/nginx/nginx.conf:/etc/nginx/nginx.conf:ro" \
             -v "$PWD/nginx/snippets:/etc/nginx/snippets:ro" \
             -v /tmp/ow-nginx-test/tls:/etc/nginx/tls:ro \
-            nginx:alpine@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae
+            nginx:alpine@sha256:15306c4d74667b1bc983f3683fd35331b2eceb1325c860df6905b568b3a0ebbb
 
           for i in $(seq 1 15); do
             curl --max-time 2 -skf https://localhost:18443/ -o /dev/null && break
@@ -375,7 +375,7 @@ jobs:
             -p 18081:80 \
             -v "$PWD/nginx/nginx.behind-proxy.conf:/etc/nginx/nginx.conf:ro" \
             -v "$PWD/nginx/snippets:/etc/nginx/snippets:ro" \
-            nginx:alpine@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae
+            nginx:alpine@sha256:15306c4d74667b1bc983f3683fd35331b2eceb1325c860df6905b568b3a0ebbb
           for i in $(seq 1 15); do
             curl --max-time 2 -sf http://localhost:18081/ -o /dev/null && break
             sleep 1
@@ -482,7 +482,7 @@ jobs:
             -v "$d/nginx/nginx.conf:/etc/nginx/nginx.conf:ro" \
             -v "$d/nginx/snippets:/etc/nginx/snippets:ro" \
             -v "$d/letsencrypt:/etc/letsencrypt:ro" \
-            nginx:alpine@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae
+            nginx:alpine@sha256:15306c4d74667b1bc983f3683fd35331b2eceb1325c860df6905b568b3a0ebbb
 
           for i in $(seq 1 15); do
             curl --max-time 2 -skf https://localhost:28443/ -o /dev/null && break
